@@ -1,0 +1,58 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Fetch the pinned pose model
+        run: bash tools/fetch_models.sh
+      - name: Restore the signing key, if configured
+        env:
+          KEYSTORE_BASE64: ${{ secrets.AETHER_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::No signing secrets. The APK and AAB will be UNSIGNED."
+            echo "SIGNED=no" >> "$GITHUB_ENV"
+          else
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "AETHER_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "SIGNED=yes" >> "$GITHUB_ENV"
+          fi
+      - name: Build APK and AAB
+        env:
+          AETHER_KEYSTORE_PASSWORD: ${{ secrets.AETHER_KEYSTORE_PASSWORD }}
+          AETHER_KEY_ALIAS: ${{ secrets.AETHER_KEY_ALIAS }}
+          AETHER_KEY_PASSWORD: ${{ secrets.AETHER_KEY_PASSWORD }}
+          AETHER_VERSION_CODE: ${{ github.run_number }}
+        run: bash ./gradlew assembleRelease bundleRelease --stacktrace
+      - name: Release gates
+        run: |
+          tools_dir="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)"
+          apk="$(ls app/build/outputs/apk/release/*.apk)"
+          python3 tools/verify_apk.py "$apk" --aapt2 "$tools_dir/aapt2"
+          if [ "$SIGNED" = yes ]; then "$tools_dir/apksigner" verify "$apk"; fi
+      - name: Checksums
+        run: |
+          mkdir dist
+          cp app/build/outputs/apk/release/*.apk app/build/outputs/bundle/release/*.aab dist/
+          cp tools/licenses.json dist/
+          (cd dist && sha256sum -- * > SHA256SUMS)
+      - name: Remove the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: aethercam-release-signed-${{ env.SIGNED }}
+          path: dist/
+          if-no-files-found: error

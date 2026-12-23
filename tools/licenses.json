@@ -1,0 +1,18 @@
+{
+  "androidx.activity": "Apache-2.0",
+  "androidx.camera": "Apache-2.0",
+  "androidx.compose": "Apache-2.0",
+  "androidx.compose.foundation": "Apache-2.0",
+  "androidx.compose.material3": "Apache-2.0",
+  "androidx.compose.ui": "Apache-2.0",
+  "androidx.core": "Apache-2.0",
+  "androidx.exifinterface": "Apache-2.0",
+  "androidx.lifecycle": "Apache-2.0",
+  "androidx.room": "Apache-2.0",
+  "com.google.mediapipe": "Apache-2.0",
+  "junit": "EPL-1.0",
+  "org.jetbrains.kotlinx": "Apache-2.0",
+  "org.json": "JSON",
+  "crate:jni": "MIT OR Apache-2.0",
+  "crate:rayon": "MIT OR Apache-2.0"
+}

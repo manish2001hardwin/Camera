@@ -1,0 +1,25 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  release-gates:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Fetch the pinned pose model
+        run: bash tools/fetch_models.sh
+      - name: Build an unsigned release APK
+        run: bash ./gradlew assembleRelease --stacktrace
+      - name: No network permission and 16 KB alignment
+        run: |
+          aapt2="$(find "$ANDROID_HOME/build-tools" -name aapt2 -type f | sort -V | tail -1)"
+          python3 tools/verify_apk.py app/build/outputs/apk/release/*.apk --aapt2 "$aapt2"

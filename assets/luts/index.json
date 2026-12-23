@@ -1,0 +1,34 @@
+{
+  "looks": [
+    {
+      "id": "natural_daylight",
+      "name": "Natural Daylight",
+      "file": "natural_daylight.cube",
+      "sha256": "a8f18692092472d3e3d7643f115bebbabc7764a8b469f59b7ee3833dd413b7f4"
+    },
+    {
+      "id": "warm_editorial",
+      "name": "Warm Editorial",
+      "file": "warm_editorial.cube",
+      "sha256": "74deb9d0671a4122ce887a82e22593673d147c899a11eea9708d0647766b524b"
+    },
+    {
+      "id": "golden_hour",
+      "name": "Golden Hour Film",
+      "file": "golden_hour.cube",
+      "sha256": "ff9a695c7c69cc60c47eb89a4f8caf0331254693ce1f0082be44bd304b8db3b5"
+    },
+    {
+      "id": "cool_nordic",
+      "name": "Cool Nordic",
+      "file": "cool_nordic.cube",
+      "sha256": "8a9600900316c0508e1b9b3a66b0a9c9cd606be28769c9f402b144060238c4e3"
+    },
+    {
+      "id": "crisp_mono",
+      "name": "Crisp Monochrome",
+      "file": "crisp_mono.cube",
+      "sha256": "4c65f42e839b2e7e07d9c7ff99fb2654d4394629cecd6d4b93bb5882e900ca0e"
+    }
+  ]
+}
